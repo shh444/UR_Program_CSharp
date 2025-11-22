@@ -1,0 +1,50 @@
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csprojAssemblyReference.cache
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Form1.resources
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Properties.Resources.resources
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.GenerateResource.cache
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.CoreCompileInputs.cache
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe.config
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\bin\Debug\UR_Socket.pdb
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.exe
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.pdb
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csprojAssemblyReference.cache
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Form1.resources
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Properties.Resources.resources
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.GenerateResource.cache
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.CoreCompileInputs.cache
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.exe
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.pdb
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe.config
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe
+C:\HesuWork\Visual program\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.pdb
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe.config
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.pdb
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csprojAssemblyReference.cache
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Form1.resources
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Properties.Resources.resources
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.GenerateResource.cache
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.exe
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.pdb
+C:\hesuwork\C# Sample\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.CoreCompileInputs.cache
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe.config
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.pdb
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csprojAssemblyReference.cache
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Form1.resources
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Properties.Resources.resources
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.GenerateResource.cache
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.CoreCompileInputs.cache
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.exe
+E:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.pdb
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe.config
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\bin\Debug\UR_Socket.pdb
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csprojAssemblyReference.cache
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Form1.resources
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Properties.Resources.resources
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.GenerateResource.cache
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.CoreCompileInputs.cache
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.exe
+D:\HesuWork\08. Study\c# Code\UR_Socket_primary\UR_Socket\UR_Socket\obj\Debug\UR_Socket.pdb

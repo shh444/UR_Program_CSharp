@@ -1,0 +1,10 @@
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csprojAssemblyReference.cache
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Form1.resources
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.Properties.Resources.resources
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.GenerateResource.cache
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.csproj.CoreCompileInputs.cache
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe.config
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\bin\Debug\UR_Socket.exe
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\bin\Debug\UR_Socket.pdb
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.exe
+C:\HesuWork\Visual program\UR_Socket\UR_Socket\UR_Socket\obj\Debug\UR_Socket.pdb

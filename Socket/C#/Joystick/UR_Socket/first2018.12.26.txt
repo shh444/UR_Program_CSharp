@@ -1,0 +1,1247 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+using System.Net;
+using System.Net.Sockets;
+using URSocket;
+
+namespace UR_Socket
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+        public static Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        public static IPEndPoint newPoint = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 6000);
+        public static int msgRec = 0;
+        public static String msgConverted = "";
+        public static bool Reciving = true;
+        public static byte[] bytes = new byte[1024];
+        public Thread listener;
+
+
+        public void receiveMsgFromServer()
+        {
+            while (Reciving)
+            {
+                try
+                {
+                    string Text = URSocket.SocketClient.Socket_receive();
+                    richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = richTextBox_Receive.Text + Text));
+                }
+                catch
+                {
+                    listener.Abort();
+                    listener.Join();
+                    listener = null;
+                    Reciving = false;
+                }
+            }
+        }
+
+        public void Socket_Client_disconnect()
+        {
+            try
+            {
+                URSocket.SocketClient.Socket_Client_disconnect();
+                button_Connect.Enabled = true;
+                label_connect_state.Text = "Disconnected";
+                listener.Abort();
+                listener.Join();
+                listener = null;
+                Reciving = false;
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+                label_connect_state.Text = "Disconnected";
+            }
+        }
+
+        public void socket_client_restart()
+        {
+            try
+            {
+                Socket_Client_disconnect();
+                Socket_Client_connect();
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+            }
+        }
+
+        private void Socket_Client_connect()
+        {
+            // Data buffer for incoming data.  
+            button_Connect.Enabled = false;
+            // Connect to a remote device.  
+            try
+            {
+                // Establish the remote endpoint for the socket.  
+                // This example uses port 11000 on the local computer.  
+                string connection = URSocket.SocketClient.Socket_Client_connect(textbox_IPaddress.Text, textbox_Port.Text);
+
+                //Connect the socket to the remote endpoint. Catch any errors.  
+                richTextBox_state.Text = " Socket connected to " + URSocket.SocketClient.client.RemoteEndPoint.ToString() + "\r";
+                // Start the listening thread.
+                Reciving = true;
+                listener = new Thread(new ThreadStart(receiveMsgFromServer));
+                listener.IsBackground = true;
+                listener.Start();
+
+                //receiveMsgFromServer();
+                label_connect_state.Text = "Connected";
+
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+                button_Connect.Enabled = true;
+            }
+        }
+        private void button_recieveClear_Click(object sender, EventArgs e)
+        {
+            richTextBox_Receive.Text = "";
+        }
+
+        public void button_Connect_Click(object sender, EventArgs e)
+        {
+            Socket_Client_connect();
+        }
+        private void button_Send_Click_1(object sender, EventArgs e)
+        {
+            try
+            {
+                if (richTextBox_Send.Text != "")
+                {
+                    URSocket.SocketClient.Socket_Send(richTextBox_Send.Text);
+                    richTextBox_state.Text = richTextBox_state.Text + "Send = " + richTextBox_Send.Text;
+                    richTextBox_Send.Text = "";
+                }
+                else
+                {
+                    richTextBox_state.Text = richTextBox_state.Text + "Nothing sent \r"; 
+                }
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+            }
+        }
+        
+        private void button_disconnect_Click_1(object sender, EventArgs e)
+        {
+            Socket_Client_disconnect();
+        }
+
+        private void button_recieveClear_Click_1(object sender, EventArgs e)
+        {
+            richTextBox_Receive.Text = "";
+        }
+    }
+}
+
+
+
+
+
+
+/*
+          public static Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        public static IPEndPoint newPoint = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 6000);
+        public static int msgRec = 0;
+        public static String msgConverted = "";
+        public static bool Reciving = true;
+        public static byte[] bytes = new byte[1024];
+        public Thread listener;
+
+        public void receiveMsgFromServer()
+        {
+            byte[] Rcvbytes = new byte[2048];
+            while (Reciving)
+            {
+                try
+                {
+                    int bytesRec = client.Receive(Rcvbytes);
+                    string Text = Encoding.ASCII.GetString(Rcvbytes, 0, bytesRec);
+                    richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = richTextBox_Receive.Text + Text));
+                    Thread.Sleep(100);
+                }
+                catch (Exception e)
+                {
+                    richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = e.ToString())); 
+                    listener.Abort();
+                    listener.Join();
+                    listener = null;
+                    Reciving = false;
+                }
+            }
+        }
+        
+        public void Socket_Client_disconnect()
+        {
+            try
+            {
+                client.Shutdown(SocketShutdown.Both);
+                client.Dispose();
+                client.Close();
+                client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                button_Connect.Enabled = true;
+                label_connect_state.Text = "Disconnected";
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+                label_connect_state.Text = "Disconnected";
+            }
+        }
+
+        public void socket_client_restart()
+        {
+            try
+            {
+                client.Shutdown(SocketShutdown.Both);
+                client.Dispose();
+                client.Close();
+                client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                button_Connect.Enabled = true;
+                label_connect_state.Text = "Disconnected";
+                Socket_Client_connect();
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+                label_connect_state.Text = "Disconnected";
+            }
+        }
+
+        private void Socket_Client_connect()
+        {
+            // Data buffer for incoming data.  
+            button_Connect.Enabled = false;
+            // Connect to a remote device.  
+           try
+            {
+                // Establish the remote endpoint for the socket.  
+                // This example uses port 11000 on the local computer.  
+                IPAddress ipAddress = IPAddress.Parse(textbox_IPaddress.Text);
+                IPEndPoint remoteEP = new IPEndPoint(ipAddress, Int32.Parse(textbox_Port.Text));
+                client.NoDelay = true;
+
+                //Connect the socket to the remote endpoint. Catch any errors.  
+                try
+                {
+                    client.Connect(remoteEP);
+                    richTextBox_state.Text = "Socket connected to " + client.RemoteEndPoint.ToString();
+                    // Start the listening thread.
+                    listener = new Thread(new ThreadStart(receiveMsgFromServer));
+                    listener.IsBackground = true;
+                    listener.Start();
+
+                    //receiveMsgFromServer();
+                    label_connect_state.Text = "Connected";
+                }
+                catch (ArgumentNullException ane)
+                {
+                    richTextBox_state.Text = "ArgumentNullException : " + ane.ToString();
+                    button_Connect.Enabled = true;
+                    label_connect_state.Text = "Disconnected";
+                }
+                catch (SocketException se) 
+                {
+                    richTextBox_state.Text = "SocketException : " + se.ToString();
+                    button_Connect.Enabled = true;
+                    label_connect_state.Text = "Disconnected";
+                }
+                catch (Exception e2)
+                {
+                    richTextBox_state.Text = "Unexpected exception : " + e2.ToString();
+                    button_Connect.Enabled = true;
+                    label_connect_state.Text = "Disconnected";
+                }
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+                button_Connect.Enabled = true;
+            }
+        }
+        private void button_recieveClear_Click(object sender, EventArgs e)
+        {
+            richTextBox_Receive.Text = "";
+        }
+
+        public void button_Connect_Click(object sender, EventArgs e)
+        {
+            Socket_Client_connect();
+        }
+        private void button_Send_Click_1(object sender, EventArgs e)
+        {
+            try
+            {
+                // Encode the data string into a byte array.  
+                byte[] msg = Encoding.ASCII.GetBytes(richTextBox_Send.Text);
+
+                // Send the data through the socket.  
+                int bytesSent = client.Send(msg,msg.Length,SocketFlags.None);
+
+                //Receive the response from the remote device.  
+                //socket_client_restart();
+
+                richTextBox_Send.Text = "";
+
+                richTextBox_state.Text = richTextBox_state.Text + "\rSend = " + System.Text.Encoding.UTF8.GetString(msg);
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+            }
+        }
+        
+        public bool IsSocketConnected(Socket s)
+        {
+            try
+            {
+                return !((s.Poll(1000, SelectMode.SelectRead) && (s.Available == 0)) || !s.Connected);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void button_disconnect_Click_1(object sender, EventArgs e)
+        {
+            try
+            {
+                client.Shutdown(SocketShutdown.Both);
+                client.Dispose();
+                client.Close();
+                client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                button_Connect.Enabled = true;
+                label_connect_state.Text = "Disconnected";
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = e2.ToString();
+                label_connect_state.Text = "Disconnected";
+            }
+        }
+
+        private void button_recieveClear_Click_1(object sender, EventArgs e)
+        {
+            richTextBox_Receive.Text = "";
+        }
+    }
+}
+ */
+
+
+/*
+         public static Socket client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+    public static IPEndPoint newPoint = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 6000);
+    public static int msgRec = 0;
+    public static String msgConverted = "";
+    public static bool Reciving = true;
+    public static byte[] bytes = new byte[1024];
+    public Thread listener;
+
+    delegate void AppendTextDelegate(Control ctrl, string s);
+    AppendTextDelegate _textAppender;
+
+    // 비동기 작업에서 사용하는 소켓과 해당 작업에 대한 데이터 버퍼를 저장하는 클래스
+    public class AsyncObject
+    {
+        public byte[] Buffer;
+        public Socket WorkingSocket;
+        public readonly int BufferSize;
+        public AsyncObject(int bufferSize)
+        {
+            BufferSize = bufferSize;
+            Buffer = new byte[BufferSize];
+        }
+
+        public void ClearBuffer()
+        {
+            Array.Clear(Buffer, 0, BufferSize);
+        }
+    }
+
+    void AcceptCallback(IAsyncResult ar)
+    {
+        // 클라이언트의 연결 요청을 수락한다.
+        Socket client2 = client.EndAccept(ar);
+
+        // 클라이언트의 연결 요청을 대기한다. (다른 클라이언트가 또 연결할 수 있으므로)
+        client.BeginAccept(AcceptCallback, null);
+
+        AsyncObject obj = new AsyncObject(4096);
+        obj.WorkingSocket = client;
+        client.BeginReceive(obj.Buffer, 0, 4096, 0, DataReceived, obj);
+    }
+
+    void AppendText(Control ctrl, string s)
+    {
+        // 텍스트를 추가해주는 대리자가 null이면 개체를 생성한다.
+        if (_textAppender == null) _textAppender = new AppendTextDelegate(AppendText);
+
+        // 컨트롤이 생성된 UI Thread가 아니라면 InvokeRequired 속성의 값이 true로 설정된다.
+        // 따라서, Invoke를 통한 대리자 호출로 AppendText 메서드가 UI Thread에서 실행되도록 해줘야 한다.
+        if (ctrl.InvokeRequired) ctrl.Invoke(_textAppender, ctrl, s);
+        else
+        {
+            string source = ctrl.Text;
+            ctrl.Text = source + Environment.NewLine + s;
+        }
+    }
+
+    void DataReceived(IAsyncResult ar)
+    {
+        // BeginReceive에서 추가적으로 넘어온 데이터를 AsyncObject 형식으로 변환한다.
+        AsyncObject obj = (AsyncObject)ar.AsyncState;
+
+        // 데이터 수신을 끝낸다.
+        int received = obj.WorkingSocket.EndReceive(ar);
+
+        // 받은 데이터가 없으면(연결끊어짐) 끝낸다.
+        if (received <= 0)
+        {
+            obj.WorkingSocket.Close();
+            return;
+        }
+
+        // UTF8 인코더를 사용하여 바이트 배열을 문자열로 변환한다.
+        string text = Encoding.UTF8.GetString(obj.Buffer);
+
+        // 0x01 기준으로 짜른다.
+        // tokens[0] - 보낸 사람 IP
+        // tokens[1] - 보낸 메세지
+        string[] tokens = text.Split('\x01');
+        string ip = tokens[0];
+        string msg = tokens[1];
+
+        // 텍스트박스에 추가해준다.
+        // 비동기식으로 작업하기 때문에 폼의 UI 스레드에서 작업을 해줘야 한다.
+        // 따라서 대리자를 통해 처리한다.
+        //AppendText(richTextBox_Receive, string.Format("[받음]{0}: {1}", ip, msg));
+        richTextBox_Receive.Text = string.Format("[받음]{0}: {1}", ip, msg);
+
+        // 클라이언트에선 데이터를 전달해줄 필요가 없으므로 바로 수신 대기한다.
+        // 데이터를 받은 후엔 다시 버퍼를 비워주고 같은 방법으로 수신을 대기한다.
+        obj.ClearBuffer();
+
+        // 수신 대기
+        obj.WorkingSocket.BeginReceive(obj.Buffer, 0, 4096, 0, DataReceived, obj);
+    }
+
+    public void receiveMsgFromServer()
+    {
+        byte[] Rcvbytes = new byte[2048];
+        while (Reciving)
+        {
+            try
+            {
+                int bytesRec = client.Receive(Rcvbytes);
+                string Text = Encoding.ASCII.GetString(Rcvbytes, 0, bytesRec);
+                richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = richTextBox_Receive.Text + Text));
+                Thread.Sleep(100);
+            }
+            catch (Exception e)
+            {
+                //richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = e.ToString()));
+                listener.Abort();
+                listener.Join();
+                listener = null;
+                Reciving = false;
+            }
+        }
+    }
+
+    public void Socket_Client_disconnect()
+    {
+        try
+        {
+            client.Shutdown(SocketShutdown.Both);
+            client.Dispose();
+            client.Close();
+            client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            button_Connect.Enabled = true;
+            label_connect_state.Text = "Disconnected";
+        }
+        catch (Exception e2)
+        {
+            richTextBox_state.Text = e2.ToString();
+            label_connect_state.Text = "Disconnected";
+        }
+    }
+
+    public void socket_client_restart()
+    {
+        try
+        {
+            client.Shutdown(SocketShutdown.Both);
+            client.Dispose();
+            client.Close();
+            client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            button_Connect.Enabled = true;
+            label_connect_state.Text = "Disconnected";
+            Socket_Client_connect();
+        }
+        catch (Exception e2)
+        {
+            richTextBox_state.Text = e2.ToString();
+            label_connect_state.Text = "Disconnected";
+        }
+    }
+
+    private void Socket_Client_connect()
+    {
+        // Data buffer for incoming data.  
+        button_Connect.Enabled = false;
+        // Connect to a remote device.  
+        try
+        {
+            // Establish the remote endpoint for the socket.  
+            // This example uses port 11000 on the local computer.  
+            IPAddress ipAddress = IPAddress.Parse(textbox_IPaddress.Text);
+            IPEndPoint remoteEP = new IPEndPoint(ipAddress, Int32.Parse(textbox_Port.Text));
+            client.NoDelay = true;
+
+            //Connect the socket to the remote endpoint. Catch any errors.  
+            try
+            {
+                client.Connect(remoteEP);
+                richTextBox_state.Text = "Socket connected to " + client.RemoteEndPoint.ToString();
+                // Start the listening thread.
+                listener = new Thread(new ThreadStart(receiveMsgFromServer));
+                listener.IsBackground = true;
+                listener.Start();
+
+                //receiveMsgFromServer();
+                label_connect_state.Text = "Connected";
+            }
+            catch (ArgumentNullException ane)
+            {
+                richTextBox_state.Text = "ArgumentNullException : " + ane.ToString();
+                button_Connect.Enabled = true;
+                label_connect_state.Text = "Disconnected";
+            }
+            catch (SocketException se)
+            {
+                richTextBox_state.Text = "SocketException : " + se.ToString();
+                button_Connect.Enabled = true;
+                label_connect_state.Text = "Disconnected";
+            }
+            catch (Exception e2)
+            {
+                richTextBox_state.Text = "Unexpected exception : " + e2.ToString();
+                button_Connect.Enabled = true;
+                label_connect_state.Text = "Disconnected";
+            }
+        }
+        catch (Exception e2)
+        {
+            richTextBox_state.Text = e2.ToString();
+            button_Connect.Enabled = true;
+        }
+    }
+    private void button_recieveClear_Click(object sender, EventArgs e)
+    {
+        richTextBox_Receive.Text = "";
+    }
+
+    public void button_Connect_Click(object sender, EventArgs e)
+    {
+        Socket_Client_connect();
+    }
+    private void button_Send_Click_1(object sender, EventArgs e)
+    {
+        // 서버가 대기중인지 확인한다.
+        if (!client.IsBound)
+        {
+            richTextBox_state.Text = "서버가 실행되고 있지 않습니다!";
+            return;
+        }
+
+        // 보낼 텍스트
+        string tts = richTextBox_Send.Text;
+        if (string.IsNullOrEmpty(tts))
+        {
+            richTextBox_state.Text = "텍스트가 입력되지 않았습니다!";
+            richTextBox_Send.Focus();
+            return;
+        }
+
+        try
+        {
+            // Encode the data string into a byte array.  
+            byte[] msg = Encoding.ASCII.GetBytes(richTextBox_Send.Text);
+
+            // Send the data through the socket.  
+            int bytesSent = client.Send(msg, msg.Length, SocketFlags.None);
+
+            receiveMsgFromServer();
+            //Receive the response from the remote device.  
+            socket_client_restart();
+
+            richTextBox_Send.Text = "";
+
+            richTextBox_state.Text = richTextBox_state.Text + "\rSend = " + System.Text.Encoding.UTF8.GetString(msg);
+        }
+        catch (Exception e2)
+        {
+            richTextBox_state.Text = e2.ToString();
+        }
+    }
+
+    public bool IsSocketConnected(Socket s)
+    {
+        try
+        {
+            return !((s.Poll(1000, SelectMode.SelectRead) && (s.Available == 0)) || !s.Connected);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void button_disconnect_Click_1(object sender, EventArgs e)
+    {
+        try
+        {
+            client.Shutdown(SocketShutdown.Both);
+            client.Dispose();
+            client.Close();
+            client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            button_Connect.Enabled = true;
+            label_connect_state.Text = "Disconnected";
+        }
+        catch (Exception e2)
+        {
+            richTextBox_state.Text = e2.ToString();
+            label_connect_state.Text = "Disconnected";
+        }
+    }
+
+    private void button_recieveClear_Click_1(object sender, EventArgs e)
+    {
+        richTextBox_Receive.Text = "";
+    }
+}
+}
+ */
+/*
+  public class AsyncObject
+       {
+           public Byte[] Buffer;
+           public Socket WorkingSocket;
+           public AsyncObject(Int32 bufferSize)
+           {
+               this.Buffer = new Byte[bufferSize];
+           }
+       }
+
+       private Boolean g_Connected;
+       private Socket m_ClientSocket = null;
+       private AsyncCallback m_fnReceiveHandler;
+       private AsyncCallback m_fnSendHandler;
+
+       public void ChatClient()
+       {
+
+           // 비동기 작업에 사용될 대리자를 초기화합니다.
+           m_fnReceiveHandler = new AsyncCallback(handleDataReceive);
+           m_fnSendHandler = new AsyncCallback(handleDataSend);
+
+       }
+
+       public Boolean Connected
+       {
+           get
+           {
+               return g_Connected;
+           }
+       }
+
+       public void ConnectToServer(String hostName, UInt16 hostPort)
+       {
+           // TCP 통신을 위한 소켓을 생성합니다.
+           m_ClientSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.IP);
+
+           Boolean isConnected = false;
+           try
+           {
+               // 연결 시도
+               m_ClientSocket.Connect(hostName, hostPort);
+
+               // 연결 성공
+               isConnected = true;
+           }
+           catch
+           {
+               // 연결 실패 (연결 도중 오류가 발생함)
+               isConnected = false;
+           }
+           g_Connected = isConnected;
+
+           if (isConnected)
+           {
+
+               // 4096 바이트의 크기를 갖는 바이트 배열을 가진 AsyncObject 클래스 생성
+               AsyncObject ao = new AsyncObject(4096);
+
+               // 작업 중인 소켓을 저장하기 위해 sockClient 할당
+               ao.WorkingSocket = m_ClientSocket;
+
+               // 비동기적으로 들어오는 자료를 수신하기 위해 BeginReceive 메서드 사용!
+               m_ClientSocket.BeginReceive(ao.Buffer, 0, ao.Buffer.Length, SocketFlags.None, m_fnReceiveHandler, ao);
+
+               Console.WriteLine("연결 성공!");
+
+           }
+           else
+           {
+
+               Console.WriteLine("연결 실패!");
+
+           }
+       }
+
+       public void StopClient()
+       {
+           // 가차없이 클라이언트 소켓을 닫습니다.
+           m_ClientSocket.Close();
+       }
+
+       public void SendMessage(String message)
+       {
+           // 추가 정보를 넘기기 위한 변수 선언
+           // 크기를 설정하는게 의미가 없습니다.
+           // 왜냐하면 바로 밑의 코드에서 문자열을 유니코드 형으로 변환한 바이트 배열을 반환하기 때문에
+           // 최소한의 크기르 배열을 초기화합니다.
+           AsyncObject ao = new AsyncObject(1);
+
+           // 문자열을 바이트 배열으로 변환
+           ao.Buffer = Encoding.Unicode.GetBytes(message);
+
+           ao.WorkingSocket = m_ClientSocket;
+
+           // 전송 시작!
+           try
+           {
+               m_ClientSocket.BeginSend(ao.Buffer, 0, ao.Buffer.Length, SocketFlags.None, m_fnSendHandler, ao);
+           }
+           catch (Exception ex)
+           {
+               Console.WriteLine("전송 중 오류 발생!\n메세지: {0}", ex.Message);
+           }
+       }
+
+       private void handleDataReceive(IAsyncResult ar)
+       {
+
+           // 넘겨진 추가 정보를 가져옵니다.
+           // AsyncState 속성의 자료형은 Object 형식이기 때문에 형 변환이 필요합니다~!
+           AsyncObject ao = (AsyncObject)ar.AsyncState;
+
+           // 받은 바이트 수 저장할 변수 선언
+           Int32 recvBytes;
+
+           try
+           {
+               // 자료를 수신하고, 수신받은 바이트를 가져옵니다.
+               recvBytes = ao.WorkingSocket.EndReceive(ar);
+           }
+           catch
+           {
+               // 예외가 발생하면 함수 종료!
+               return;
+           }
+
+           // 수신받은 자료의 크기가 1 이상일 때에만 자료 처리
+           if (recvBytes > 0)
+           {
+               // 공백 문자들이 많이 발생할 수 있으므로, 받은 바이트 수 만큼 배열을 선언하고 복사한다.
+               Byte[] msgByte = new Byte[recvBytes];
+               Array.Copy(ao.Buffer, msgByte, recvBytes);
+
+               // 받은 메세지를 출력
+               Console.WriteLine("메세지 받음: {0}", Encoding.Unicode.GetString(msgByte));
+           }
+
+           try
+           {
+               // 자료 처리가 끝났으면~
+               // 이제 다시 데이터를 수신받기 위해서 수신 대기를 해야 합니다.
+               // Begin~~ 메서드를 이용해 비동기적으로 작업을 대기했다면
+               // 반드시 대리자 함수에서 End~~ 메서드를 이용해 비동기 작업이 끝났다고 알려줘야 합니다!
+               ao.WorkingSocket.BeginReceive(ao.Buffer, 0, ao.Buffer.Length, SocketFlags.None, m_fnReceiveHandler, ao);
+           }
+           catch (Exception ex)
+           {
+               // 예외가 발생하면 예외 정보 출력 후 함수를 종료한다.
+               Console.WriteLine("자료 수신 대기 도중 오류 발생! 메세지: {0}", ex.Message);
+               return;
+           }
+       }
+       private void handleDataSend(IAsyncResult ar)
+       {
+
+           // 넘겨진 추가 정보를 가져옵니다.
+           AsyncObject ao = (AsyncObject)ar.AsyncState;
+
+           // 보낸 바이트 수를 저장할 변수 선언
+           Int32 sentBytes;
+
+           try
+           {
+               // 자료를 전송하고, 전송한 바이트를 가져옵니다.
+               sentBytes = ao.WorkingSocket.EndSend(ar);
+           }
+           catch (Exception ex)
+           {
+               // 예외가 발생하면 예외 정보 출력 후 함수를 종료한다.
+               Console.WriteLine("자료 송신 도중 오류 발생! 메세지: {0}", ex.Message);
+               return;
+           }
+
+           if (sentBytes > 0)
+           {
+               // 여기도 마찬가지로 보낸 바이트 수 만큼 배열 선언 후 복사한다.
+               Byte[] msgByte = new Byte[sentBytes];
+               Array.Copy(ao.Buffer, msgByte, sentBytes);
+
+               Console.WriteLine("메세지 보냄: {0}", Encoding.Unicode.GetString(msgByte));
+           }
+       }
+
+ */
+/*
+        // ManualResetEvent instances signal completion.  
+       private static ManualResetEvent connectDone =
+           new ManualResetEvent(false);
+       private static ManualResetEvent sendDone =
+           new ManualResetEvent(false);
+       private static ManualResetEvent receiveDone =
+           new ManualResetEvent(false);
+
+       // The response from the remote device.  
+       private static String response = String.Empty;
+
+       // State object for receiving data from remote device.  
+       public class StateObject
+       {
+           // Client socket.  
+           public Socket workSocket = null;
+           // Size of receive buffer.  
+           public const int BufferSize = 256;
+           // Receive buffer.  
+           public byte[] buffer = new byte[BufferSize];
+           // Received data string.  
+           public StringBuilder sb = new StringBuilder();
+       }
+
+       private void StartClient()
+       {
+           // Connect to a remote device.  
+           try
+           {
+               // Establish the remote endpoint for the socket.  
+               // The name of the   
+               // remote device is "host.contoso.com".  
+               IPAddress ipAddress = IPAddress.Parse(textbox_IPaddress.Text);
+               IPEndPoint remoteEP = new IPEndPoint(ipAddress, Int32.Parse(textbox_Port.Text));
+
+               //Connect the socket to the remote endpoint. Catch any errors.  
+               // Connect to the remote endpoint.  
+               client.BeginConnect(remoteEP,
+                   new AsyncCallback(ConnectCallback), client);
+               isConnected = true;
+
+               // Receive the response from the remote device.  
+               connectDone.WaitOne();
+
+               // Send test data to the remote device.  
+               // Encode the data string into a byte array.  
+               Send(richTextBox_Send.Text);
+               sendDone.WaitOne();
+
+               // Receive the response from the remote device.  
+               Receive();
+               receiveDone.WaitOne();
+
+               // Write the response to the console.  
+               richTextBox_Receive.Text = richTextBox_Receive.Text + "\r" + response;
+
+               // Release the socket.  
+               socket_client_restart();
+               //client.Shutdown(SocketShutdown.Both);
+               //client.Close();
+
+           }
+           catch (Exception e)
+           {
+               Console.WriteLine(e.ToString());
+           }
+       }
+
+       private void ConnectCallback(IAsyncResult ar)
+       {
+           try
+           {
+               // Retrieve the socket from the state object.  
+               Socket client = (Socket)ar.AsyncState;
+
+               // Complete the connection.  
+               client.EndConnect(ar);
+
+               Console.WriteLine("Socket connected to {0}",
+                   client.RemoteEndPoint.ToString());
+
+               // Signal that the connection has been made.  
+               connectDone.Set();
+           }
+           catch (Exception e)
+           {
+               Console.WriteLine(e.ToString());
+           }
+       }
+
+       private void Receive()
+       {
+           try
+           {
+               // Create the state object.  
+               StateObject state = new StateObject();
+               state.workSocket = client;
+
+               // Begin receiving the data from the remote device.  
+               client.BeginReceive(state.buffer, 0, StateObject.BufferSize, 0,
+                   new AsyncCallback(ReceiveCallback), state);
+           }
+           catch (Exception e)
+           {
+               Console.WriteLine(e.ToString());
+           }
+       }
+       private void Receive2()
+       {
+           try
+           {
+               // Create the state object.  
+               StateObject state = new StateObject();
+               state.workSocket = client;
+
+               // Begin receiving the data from the remote device.  
+               client.BeginReceive(state.buffer, 0, StateObject.BufferSize, 0,
+                   new AsyncCallback(ReceiveCallback2), state);
+           }
+           catch (Exception e)
+           {
+               Console.WriteLine(e.ToString());
+           }
+       }
+       private void ReceiveCallback2(IAsyncResult ar)
+       {
+           try
+           {
+               // Retrieve the state object and the client socket   
+               // from the asynchronous state object.  
+               StateObject state = (StateObject)ar.AsyncState;
+               Socket client = state.workSocket;
+
+               // Read data from the remote device.  
+               int bytesRead = client.EndReceive(ar);
+
+               if (bytesRead > 0)
+               {
+                   // There might be more data, so store the data received so far.  
+                   state.sb.Append(Encoding.ASCII.GetString(state.buffer, 0, bytesRead));
+                   //richTextBox_Receive.Text = (Encoding.ASCII.GetString(state.buffer, 0, bytesRead));
+
+                   // Get the rest of the data.  
+                   client.BeginReceive(state.buffer, 0, StateObject.BufferSize, 0,
+                       new AsyncCallback(ReceiveCallback), state);
+               }
+               else
+               {
+                   // All the data has arrived; put it in response.  
+                   if (state.sb.Length > 1)
+                   {
+                       response = state.sb.ToString();
+                   }
+                   // Signal that all bytes have been received.  
+                   receiveDone.Set();
+               }
+           }
+           catch (Exception e)
+           {
+               richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = e.ToString()));
+           }
+       }
+       private void ReceiveCallback(IAsyncResult ar)
+       {
+           try
+           {
+               // Retrieve the state object and the client socket   
+               // from the asynchronous state object.  
+               StateObject state = (StateObject)ar.AsyncState;
+               Socket client = state.workSocket;
+
+               // Read data from the remote device.  
+               int bytesRead = client.EndReceive(ar);
+
+               if (bytesRead > 0)
+               {
+                   // There might be more data, so store the data received so far.  
+                   state.sb.Append(Encoding.ASCII.GetString(state.buffer, 0, bytesRead));
+
+                   response = state.sb.ToString();
+                   receiveDone.Set();
+                   // Get the rest of the data.  
+                   //client.BeginReceive(state.buffer, 0, StateObject.BufferSize, 0,
+                   //    new AsyncCallback(ReceiveCallback), state);
+               }
+               else
+               {
+                   // All the data has arrived; put it in response.  
+                   if (state.sb.Length > 1)
+                   {
+                       response = state.sb.ToString();
+                   }
+                   // Signal that all bytes have been received.  
+                   receiveDone.Set();
+               }
+           }
+           catch (Exception e)
+           {
+               richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = e.ToString()));
+           }
+       }
+
+       private static void Send(String data)
+       {
+           // Convert the string data to byte data using ASCII encoding.  
+           byte[] byteData = Encoding.ASCII.GetBytes(data);
+
+           // Begin sending the data to the remote device.  
+           client.BeginSend(byteData, 0, byteData.Length, 0,
+               new AsyncCallback(SendCallback), client);
+       }
+
+       private static void SendCallback(IAsyncResult ar)
+       {
+           try
+           {
+               // Retrieve the socket from the state object.  
+               Socket client = (Socket)ar.AsyncState;
+
+               // Complete sending the data to the remote device.  
+               int bytesSent = client.EndSend(ar);
+               Console.WriteLine("Sent {0} bytes to server.", bytesSent);
+
+               // Signal that all bytes have been sent.  
+               sendDone.Set();
+           }
+           catch (Exception e)
+           {
+               Console.WriteLine(e.ToString());
+           }
+       }
+
+
+       public void receiveMsgFromServer()
+       {
+           byte[] Rcvbytes = new byte[2048];
+               try
+               {
+                   int bytesRec = client.Receive(Rcvbytes);
+                   string Text = Encoding.ASCII.GetString(Rcvbytes, 0, bytesRec);
+                   richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = richTextBox_Receive.Text + Text));
+               }
+               catch (Exception e)
+               {
+                   richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = e.ToString()));
+               }
+       }
+
+       public void Socket_Client_disconnect()
+       {
+           try
+           {
+               client.Shutdown(SocketShutdown.Both);
+               client.Dispose();
+               client.Close();
+               client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+               button_Connect.Enabled = true;
+               label_connect_state.Text = "Disconnected";
+           }
+           catch (Exception e2)
+           {
+               richTextBox_state.Text = e2.ToString();
+               label_connect_state.Text = "Disconnected";
+           }
+       }
+
+       public void socket_client_restart()
+       {
+           try
+           {
+               client.Shutdown(SocketShutdown.Both);
+               client.Dispose();
+               client.Close();
+               client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+
+               // Establish the remote endpoint for the socket.  
+               // The name of the   
+               // remote device is "host.contoso.com".  
+               IPAddress ipAddress = IPAddress.Parse(textbox_IPaddress.Text);
+               IPEndPoint remoteEP = new IPEndPoint(ipAddress, Int32.Parse(textbox_Port.Text));
+
+               //Connect the socket to the remote endpoint. Catch any errors.  
+               // Connect to the remote endpoint.  
+               client.BeginConnect(remoteEP,
+                   new AsyncCallback(ConnectCallback), client);
+               isConnected = true;
+           }
+           catch (Exception e2)
+           {
+               richTextBox_state.Text = e2.ToString();
+               label_connect_state.Text = "Disconnected";
+           }
+       }
+
+       private void Socket_Client_connect()
+       {
+           // Data buffer for incoming data.  
+           button_Connect.Enabled = false;
+           // Connect to a remote device.  
+           try
+           {
+               // Establish the remote endpoint for the socket.  
+               // This example uses port 11000 on the local computer.  
+               IPAddress ipAddress = IPAddress.Parse(textbox_IPaddress.Text);
+               IPEndPoint remoteEP = new IPEndPoint(ipAddress, Int32.Parse(textbox_Port.Text));
+               client.NoDelay = true;
+
+               //Connect the socket to the remote endpoint. Catch any errors.  
+               client.Connect(remoteEP);
+               // 연결 성공
+               isConnected = true;
+
+               richTextBox_state.Text = "Socket connected to " + client.RemoteEndPoint.ToString();
+               // Start the listening thread.
+               //listener = new Thread(new ThreadStart(receiveMsgFromServer));
+               //listener.IsBackground = true;
+               //listener.Start();
+               byte[] Rcvbytes = new byte[2048];
+
+               int bytesRec = client.Receive(Rcvbytes);
+               string Text = Encoding.ASCII.GetString(Rcvbytes, 0, bytesRec);
+               richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = richTextBox_Receive.Text + Text));
+
+               //receiveMsgFromServer();
+               label_connect_state.Text = "Connected";
+           }
+           catch (Exception e2)
+           {
+               richTextBox_state.Text = e2.ToString();
+               // 연결 실패
+               isConnected = false;
+               button_Connect.Enabled = true;
+           }
+       }
+       private void button_recieveClear_Click(object sender, EventArgs e)
+       {
+           richTextBox_Receive.Text = "";
+       }
+
+       public void button_Connect_Click(object sender, EventArgs e)
+       {
+           StartClient();
+           //Socket_Client_connect();
+       }
+       private void button_Send_Click_1(object sender, EventArgs e)
+       {
+           try
+           {
+               // Encode the data string into a byte array.  
+               byte[] msg = Encoding.ASCII.GetBytes(richTextBox_Send.Text);
+
+               // Send the data through the socket.  
+               int bytesSent = client.Send(msg, msg.Length, SocketFlags.None);
+
+               byte[] Rcvbytes = new byte[2048];
+               if (client.Poll(1000000, SelectMode.SelectRead))
+               {
+                   int bytesRec = client.Receive(Rcvbytes);
+                   string Text = Encoding.ASCII.GetString(Rcvbytes, 0, bytesRec);
+                   richTextBox_Receive.Invoke(new Action(() => richTextBox_Receive.Text = richTextBox_Receive.Text + Text));
+               }
+               else
+               {
+                   // Timed out
+               }
+
+               //Receive the response from the remote device.  
+               socket_client_restart();
+
+               richTextBox_Send.Text = "";
+
+               richTextBox_state.Text = richTextBox_state.Text + "\rSend = " + System.Text.Encoding.UTF8.GetString(msg);
+           }
+           catch (Exception e2)
+           {
+               richTextBox_state.Text = e2.ToString();
+           }
+       }
+
+       public bool IsSocketConnected(Socket s)
+       {
+           try
+           {
+               return !((s.Poll(1000, SelectMode.SelectRead) && (s.Available == 0)) || !s.Connected);
+           }
+           catch
+           {
+               return false;
+           }
+       }
+
+       private void button_disconnect_Click_1(object sender, EventArgs e)
+       {
+           try
+           {
+               client.Shutdown(SocketShutdown.Both);
+               client.Dispose();
+               client.Close();
+               client = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+               button_Connect.Enabled = true;
+               label_connect_state.Text = "Disconnected";
+           }
+           catch (Exception e2)
+           {
+               richTextBox_state.Text = e2.ToString();
+               label_connect_state.Text = "Disconnected";
+           }
+       }
+
+       private void button_recieveClear_Click_1(object sender, EventArgs e)
+       {
+           richTextBox_Receive.Text = "";
+       }
+   }
+}
+ */
